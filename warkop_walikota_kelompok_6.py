@@ -690,7 +690,7 @@ class RezkyAntreanDapur:
         self.head = None
         self.tail = None
         self.count = 0
-        self.batas_deque_depan = 2
+        self.batas_deque_depan = 4
 
     def rezky_is_empty(self):
         """Memeriksa apakah Deque antrean dapur kosong."""
