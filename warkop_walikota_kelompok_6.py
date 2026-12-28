@@ -221,7 +221,7 @@ class NadhifMenuLinkedList:
 
         # [LIVE-EDIT NADHIF — Diedit oleh Rezky saat Demo]
         # Ubah None menjadi "Minuman" atau "Makanan" untuk menghitung aset kategori tertentu saja.
-        filter_kategori = "Minuman"
+        filter_kategori = None
 
         while curr is not None:
             if filter_kategori is None or curr.kategori == filter_kategori:
@@ -370,7 +370,7 @@ class NadhifMenuLinkedList:
         print("-" * 72)
 
         while curr is not None:
-            if curr.stok > batas:
+            if curr.stok <= batas:
                 status = "HABIS" if curr.stok == 0 else "MENIPIS"
                 print(
                     f"{curr.kode:<6} | {curr.nama:<26} | {curr.kategori:<10} | "
@@ -690,7 +690,7 @@ class RezkyAntreanDapur:
         self.head = None
         self.tail = None
         self.count = 0
-        self.batas_deque_depan = 4
+        self.batas_deque_depan = 2
 
     def rezky_is_empty(self):
         """Memeriksa apakah Deque antrean dapur kosong."""
@@ -1103,7 +1103,7 @@ class RezkyAnalitikLaporan:
                 # Balik tanda > menjadi < pada baris di bawah untuk ubah Harga Termurah -> Termahal.
                 while j >= gap:
                     if ascending:
-                        perlu_geser = arr[j - gap].harga < temp.harga
+                        perlu_geser = arr[j - gap].harga > temp.harga
                     else:
                         perlu_geser = arr[j - gap].harga < temp.harga
                     if not perlu_geser:
@@ -1139,7 +1139,7 @@ class RezkyAnalitikLaporan:
                 j = i
                 while j >= gap:
                     if descending:
-                        perlu_geser = arr[j - gap].pesanan.total_harga > temp.pesanan.total_harga
+                        perlu_geser = arr[j - gap].pesanan.total_harga < temp.pesanan.total_harga
                     else:
                         perlu_geser = arr[j - gap].pesanan.total_harga > temp.pesanan.total_harga
                     if not perlu_geser:
