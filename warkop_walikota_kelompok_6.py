@@ -221,7 +221,7 @@ class NadhifMenuLinkedList:
 
         # [LIVE-EDIT NADHIF — Diedit oleh Rezky saat Demo]
         # Ubah None menjadi "Minuman" atau "Makanan" untuk menghitung aset kategori tertentu saja.
-        filter_kategori = None
+        filter_kategori = "Minuman"
 
         while curr is not None:
             if filter_kategori is None or curr.kategori == filter_kategori:
