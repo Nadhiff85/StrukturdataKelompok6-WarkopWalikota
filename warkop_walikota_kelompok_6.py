@@ -636,3 +636,223 @@ class NadhifUndoStack:
         print(f"  Total Tagihan      : {nadhif_format_rupiah(total_harga)}")
         print("-" * 47)
 
+
+# ==============================================================================
+# MODUL 2 & MODUL 3B — ANGGOTA 2: REZKY
+# Deque Antrean Dapur (head & tail) + Doubly Linked List Riwayat Struk
+# ==============================================================================
+
+class RezkyItemNode:
+    """Node Linked List untuk menyimpan rincian item dalam satu pesanan/struk."""
+
+    def __init__(self, kode_menu, nama_menu, kategori, harga_satuan, jumlah):
+        self.kode_menu = kode_menu
+        self.nama_menu = nama_menu
+        self.kategori = kategori
+        self.harga_satuan = harga_satuan
+        self.jumlah = jumlah
+        self.subtotal = harga_satuan * jumlah
+        self.next = None
+
+
+class RezkyPesanan:
+    """Objek data transaksi pesanan pelanggan."""
+
+    def __init__(self, nomor_struk, nama_pelanggan, items_head, total_porsi, total_harga):
+        self.nomor_struk = nomor_struk
+        self.nama_pelanggan = nama_pelanggan
+        self.items_head = items_head
+        self.total_porsi = total_porsi
+        self.total_harga = total_harga
+        self.status_dapur = "Menunggu di Dapur"
+        self.keterangan_antrean = "Deque"
+
+
+class RezkyDequeNode:
+    """Node Doubly Linked untuk Deque (Double-Ended Queue) Antrean Dapur."""
+
+    def __init__(self, pesanan):
+        self.pesanan = pesanan
+        self.prev = None
+        self.next = None
+
+
+class RezkyAntreanDapur:
+    """
+    [MODUL 2 — KELOMPOK 6]
+    Deque (Double-Ended Queue) manual berbasis pointer head & tail (prev & next).
+    Aturan Kelompok 6:
+    - Pesanan <= 2 item/porsi otomatis masuk depan (head).
+    - Pesanan > 2 item/porsi otomatis masuk belakang (tail).
+    """
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.count = 0
+        self.batas_deque_depan = 2
+
+    def rezky_is_empty(self):
+        """Memeriksa apakah Deque antrean dapur kosong."""
+        return self.head is None
+
+    def rezky_enqueue_depan(self, pesanan):
+        """Menambahkan pesanan ke ujung depan (head) Deque."""
+        node_baru = RezkyDequeNode(pesanan)
+        if self.head is None:
+            self.head = node_baru
+            self.tail = node_baru
+            print(
+                f"[POINTER DEQUE] Antrean kosong -> head & tail menunjuk "
+                f"Struk #{pesanan.nomor_struk} ({pesanan.nama_pelanggan})"
+            )
+        else:
+            head_lama = self.head
+            node_baru.next = head_lama
+            head_lama.prev = node_baru
+            self.head = node_baru
+            print(
+                f"[POINTER DEQUE - DEPAN] Struk #{pesanan.nomor_struk} "
+                f"({pesanan.total_porsi} porsi <= {self.batas_deque_depan}) masuk DEPAN | "
+                f"node_baru.next -> #{head_lama.pesanan.nomor_struk} | "
+                f"#{head_lama.pesanan.nomor_struk}.prev -> #{pesanan.nomor_struk} | "
+                f"head -> #{pesanan.nomor_struk} | tail tetap -> #{self.tail.pesanan.nomor_struk}"
+            )
+        self.count = self.count + 1
+
+    def rezky_enqueue_belakang(self, pesanan):
+        """Menambahkan pesanan ke ujung belakang (tail) Deque."""
+        node_baru = RezkyDequeNode(pesanan)
+        if self.tail is None:
+            self.head = node_baru
+            self.tail = node_baru
+            print(
+                f"[POINTER DEQUE] Antrean kosong -> head & tail menunjuk "
+                f"Struk #{pesanan.nomor_struk} ({pesanan.nama_pelanggan})"
+            )
+        else:
+            tail_lama = self.tail
+            node_baru.prev = tail_lama
+            tail_lama.next = node_baru
+            self.tail = node_baru
+            print(
+                f"[POINTER DEQUE - BELAKANG] Struk #{pesanan.nomor_struk} "
+                f"({pesanan.total_porsi} porsi > {self.batas_deque_depan}) masuk BELAKANG | "
+                f"#{tail_lama.pesanan.nomor_struk}.next -> #{pesanan.nomor_struk} | "
+                f"node_baru.prev -> #{tail_lama.pesanan.nomor_struk} | "
+                f"tail -> #{pesanan.nomor_struk}"
+            )
+        self.count = self.count + 1
+
+    def rezky_enqueue(self, pesanan):
+        """
+        [FITUR WAJIB KELOMPOK 6 — MODUL 2]
+        Pesanan <= 2 item (total_porsi <= 2) masuk depan; lainnya masuk belakang.
+        """
+        if pesanan.total_porsi <= self.batas_deque_depan:
+            pesanan.keterangan_antrean = f"DEQUE DEPAN (<= {self.batas_deque_depan} item)"
+            self.rezky_enqueue_depan(pesanan)
+        else:
+            pesanan.keterangan_antrean = f"DEQUE BELAKANG (> {self.batas_deque_depan} item)"
+            self.rezky_enqueue_belakang(pesanan)
+
+        print(
+            f"[OK] Pesanan Struk #{pesanan.nomor_struk} a.n. {pesanan.nama_pelanggan} "
+            f"masuk antrean [{pesanan.keterangan_antrean}]."
+        )
+
+    def rezky_dequeue(self):
+        """Memproses dan mengeluarkan pesanan terdepan (head) dari Deque."""
+        if self.head is None:
+            print("[INFO] Antrean dapur kosong, tidak ada pesanan untuk diproses.")
+            return None
+
+        node_keluar = self.head
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+            print(
+                f"[POINTER DEQUE] Dequeue Struk #{node_keluar.pesanan.nomor_struk} -> "
+                f"antrean kosong (head = None, tail = None)"
+            )
+        else:
+            self.head.prev = None
+            print(
+                f"[POINTER DEQUE] Dequeue Struk #{node_keluar.pesanan.nomor_struk} -> "
+                f"head bergeser ke #{self.head.pesanan.nomor_struk} (prev = None) | "
+                f"tail -> #{self.tail.pesanan.nomor_struk}"
+            )
+
+        node_keluar.prev = None
+        node_keluar.next = None
+        self.count = self.count - 1
+        node_keluar.pesanan.status_dapur = "Selesai Disajikan"
+        return node_keluar.pesanan
+
+    def rezky_peek(self):
+        """Melihat pesanan paling depan (head) Deque tanpa mengeluarkannya."""
+        print("\n--- PESANAN TERDEPAN ANTREAN DAPUR (PEEK DEQUE) ---")
+        if self.head is None:
+            print("  (Antrean dapur kosong)")
+            return None
+
+        p = self.head.pesanan
+        print(f"  No. Struk : #{p.nomor_struk} [{p.keterangan_antrean}]")
+        print(f"  Pelanggan : {p.nama_pelanggan}")
+        print(f"  Total     : {p.total_porsi} porsi | {nadhif_format_rupiah(p.total_harga)}")
+        print(f"  Status    : {p.status_dapur}")
+        item_curr = p.items_head
+        while item_curr is not None:
+            print(
+                f"    - {item_curr.nama_menu} x{item_curr.jumlah} "
+                f"({nadhif_format_rupiah(item_curr.subtotal)})"
+            )
+            item_curr = item_curr.next
+        return p
+
+    def rezky_tampilkan_antrean(self):
+        """Menampilkan seluruh antrean Deque dari head hingga tail."""
+        print("\n" + "=" * 72)
+        print(
+            f"ANTREAN DAPUR (DEQUE <= {self.batas_deque_depan} ITEM DEPAN, "
+            f"> {self.batas_deque_depan} BELAKANG - REZKY)"
+        )
+        print("=" * 72)
+
+        if self.head is None:
+            print("  (Antrean dapur sedang kosong)")
+            print("=" * 72)
+            return
+
+        curr = self.head
+        posisi = 1
+        rantai = "head"
+        while curr is not None:
+            p = curr.pesanan
+            tanda = ""
+            if curr is self.head and curr is self.tail:
+                tanda = "  <-- HEAD & TAIL"
+            elif curr is self.head:
+                tanda = "  <-- HEAD"
+            elif curr is self.tail:
+                tanda = "  <-- TAIL"
+
+            print(
+                f"  {posisi}. Struk #{p.nomor_struk} | {p.nama_pelanggan:<15} | "
+                f"{p.total_porsi:>2} porsi | {nadhif_format_rupiah(p.total_harga):>10} | "
+                f"[{p.keterangan_antrean}]{tanda}"
+            )
+            item_curr = p.items_head
+            while item_curr is not None:
+                print(f"       - {item_curr.nama_menu} x{item_curr.jumlah}")
+                item_curr = item_curr.next
+
+            rantai = rantai + f" <-> [#{p.nomor_struk}|{p.total_porsi}p]"
+            curr = curr.next
+            posisi = posisi + 1
+
+        rantai = rantai + " -> None"
+        print("-" * 72)
+        print(f"Pointer Deque : {rantai}")
+        print("=" * 72)
+
