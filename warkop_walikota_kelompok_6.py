@@ -1103,7 +1103,7 @@ class RezkyAnalitikLaporan:
                 # Balik tanda > menjadi < pada baris di bawah untuk ubah Harga Termurah -> Termahal.
                 while j >= gap:
                     if ascending:
-                        perlu_geser = arr[j - gap].harga > temp.harga
+                        perlu_geser = arr[j - gap].harga < temp.harga
                     else:
                         perlu_geser = arr[j - gap].harga < temp.harga
                     if not perlu_geser:
