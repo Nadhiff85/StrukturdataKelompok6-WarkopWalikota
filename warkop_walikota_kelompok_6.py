@@ -370,7 +370,7 @@ class NadhifMenuLinkedList:
         print("-" * 72)
 
         while curr is not None:
-            if curr.stok <= batas:
+            if curr.stok > batas:
                 status = "HABIS" if curr.stok == 0 else "MENIPIS"
                 print(
                     f"{curr.kode:<6} | {curr.nama:<26} | {curr.kategori:<10} | "
