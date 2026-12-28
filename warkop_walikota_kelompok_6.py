@@ -1034,3 +1034,338 @@ class RezkyRiwayatStrukDLL:
             else:
                 print("[PERINGATAN] Pilihan navigasi tidak valid.")
 
+
+# ==============================================================================
+# MODUL 4 — ANGGOTA 2: REZKY
+# Algoritma Shell Sort Manual (Menu & Omzet) + Simpan Laporan TXT
+# ==============================================================================
+
+class RezkyRekapMenu:
+    """Objek rekap omzet per menu (menggantikan dictionary agar taat aturan tanpa dict)."""
+
+    def __init__(self, kode, nama, kategori, harga, qty_terjual, omzet):
+        self.kode = kode
+        self.nama = nama
+        self.kategori = kategori
+        self.harga = harga
+        self.qty_terjual = qty_terjual
+        self.omzet = omzet
+
+
+class RezkyAnalitikLaporan:
+    """
+    [MODUL 4 — KELOMPOK 6]
+    Shell Sort manual & File I/O laporan Warkop Walikota (Rezky):
+    - Mengurutkan daftar menu berdasarkan Harga Termurah (Ascending).
+    - Mengurutkan transaksi & rekap menu berdasarkan Omzet Terbesar (Descending).
+    - Menyimpan laporan ke file 'laporan_warkop_walikota.txt'.
+    """
+
+    def rezky_salin_menu_ke_array(self, katalog):
+        """Menyalin node menu Linked List ke array pre-allocated manual."""
+        jumlah = katalog.nadhif_hitung_jumlah_menu()
+        arr = [None] * jumlah
+        curr = katalog.head
+        idx = 0
+        while curr is not None and idx < jumlah:
+            arr[idx] = curr
+            curr = curr.next
+            idx = idx + 1
+        return arr, jumlah
+
+    def rezky_salin_struk_ke_array(self, riwayat_dll):
+        """Menyalin node struk DLL ke array pre-allocated manual."""
+        jumlah = riwayat_dll.count
+        arr = [None] * jumlah
+        curr = riwayat_dll.head
+        idx = 0
+        while curr is not None and idx < jumlah:
+            arr[idx] = curr
+            curr = curr.next
+            idx = idx + 1
+        return arr, jumlah
+
+    def rezky_shell_sort_menu_termurah(self, arr, n, ascending=True, tampilkan_langkah=True):
+        """
+        [FITUR WAJIB KELOMPOK 6 — MODUL 4]
+        Shell Sort manual untuk mengurutkan menu berdasarkan Harga Termurah (Ascending).
+        """
+        gap = n // 2
+        jumlah_geser = 0
+        while gap > 0:
+            if tampilkan_langkah:
+                print(f"  [SHELL SORT] Gap = {gap}")
+            i = gap
+            while i < n:
+                temp = arr[i]
+                j = i
+                # [LIVE-EDIT REZKY — Diedit oleh Nadhif saat Demo]
+                # Balik tanda > menjadi < pada baris di bawah untuk ubah Harga Termurah -> Termahal.
+                while j >= gap:
+                    if ascending:
+                        perlu_geser = arr[j - gap].harga > temp.harga
+                    else:
+                        perlu_geser = arr[j - gap].harga < temp.harga
+                    if not perlu_geser:
+                        break
+                    if tampilkan_langkah:
+                        print(
+                            f"    [GESER] '{arr[j - gap].nama}' ({nadhif_format_rupiah(arr[j - gap].harga)}) "
+                            f"dari indeks {j - gap} -> {j}"
+                        )
+                    arr[j] = arr[j - gap]
+                    j = j - gap
+                    jumlah_geser = jumlah_geser + 1
+                arr[j] = temp
+                i = i + 1
+            gap = gap // 2
+
+        if tampilkan_langkah:
+            print(f"[SHELL SORT] Selesai dengan total {jumlah_geser} pergeseran elemen.")
+
+    def rezky_shell_sort_omzet_terbesar(self, arr, n, descending=True, tampilkan_langkah=True):
+        """
+        [FITUR WAJIB KELOMPOK 6 — MODUL 4]
+        Shell Sort manual untuk mengurutkan transaksi dari Omzet Terbesar (Descending).
+        """
+        gap = n // 2
+        jumlah_geser = 0
+        while gap > 0:
+            if tampilkan_langkah:
+                print(f"  [SHELL SORT OMZET] Gap = {gap}")
+            i = gap
+            while i < n:
+                temp = arr[i]
+                j = i
+                while j >= gap:
+                    if descending:
+                        perlu_geser = arr[j - gap].pesanan.total_harga < temp.pesanan.total_harga
+                    else:
+                        perlu_geser = arr[j - gap].pesanan.total_harga > temp.pesanan.total_harga
+                    if not perlu_geser:
+                        break
+                    if tampilkan_langkah:
+                        print(
+                            f"    [GESER] Struk #{arr[j - gap].pesanan.nomor_struk} "
+                            f"({nadhif_format_rupiah(arr[j - gap].pesanan.total_harga)}) "
+                            f"dari indeks {j - gap} -> {j}"
+                        )
+                    arr[j] = arr[j - gap]
+                    j = j - gap
+                    jumlah_geser = jumlah_geser + 1
+                arr[j] = temp
+                i = i + 1
+            gap = gap // 2
+
+        if tampilkan_langkah:
+            print(f"[SHELL SORT OMZET] Selesai dengan total {jumlah_geser} pergeseran elemen.")
+
+    def rezky_agregasi_omzet_per_menu(self, arr_struk, jumlah_struk):
+        """Menghitung rekap qty terjual dan omzet per menu menggunakan list objek (tanpa dict)."""
+        daftar_rekap = []
+        i = 0
+        while i < jumlah_struk:
+            p = arr_struk[i].pesanan
+            item = p.items_head
+            while item is not None:
+                ditemukan = None
+                k = 0
+                while k < len(daftar_rekap):
+                    if daftar_rekap[k].kode == item.kode_menu:
+                        ditemukan = daftar_rekap[k]
+                        break
+                    k = k + 1
+                if ditemukan is not None:
+                    ditemukan.qty_terjual = ditemukan.qty_terjual + item.jumlah
+                    ditemukan.omzet = ditemukan.omzet + item.subtotal
+                else:
+                    daftar_rekap.append(
+                        RezkyRekapMenu(
+                            item.kode_menu,
+                            item.nama_menu,
+                            item.kategori,
+                            item.harga_satuan,
+                            item.jumlah,
+                            item.subtotal,
+                        )
+                    )
+                item = item.next
+            i = i + 1
+        return daftar_rekap
+
+    def rezky_shell_sort_rekap_menu(self, arr_rekap, n, descending=True):
+        """Shell Sort manual untuk mengurutkan rekap omzet per menu (Omzet Terbesar)."""
+        gap = n // 2
+        while gap > 0:
+            i = gap
+            while i < n:
+                temp = arr_rekap[i]
+                j = i
+                while j >= gap:
+                    if descending:
+                        perlu_geser = arr_rekap[j - gap].omzet < temp.omzet
+                    else:
+                        perlu_geser = arr_rekap[j - gap].omzet > temp.omzet
+                    if not perlu_geser:
+                        break
+                    arr_rekap[j] = arr_rekap[j - gap]
+                    j = j - gap
+                arr_rekap[j] = temp
+                i = i + 1
+            gap = gap // 2
+
+    def rezky_urutkan_menu(self, katalog, ascending=True):
+        """Menampilkan katalog menu terurut dengan Shell Sort tanpa mengubah Linked List asli."""
+        arah = "Harga Termurah -> Termahal (ASC)" if ascending else "Harga Termahal -> Termurah (DESC)"
+        print("\n" + "=" * 72)
+        print(f"MENU TERURUT — SHELL SORT [{arah}] (REZKY)")
+        print("=" * 72)
+
+        arr, n = self.rezky_salin_menu_ke_array(katalog)
+        if n == 0:
+            print("  (Katalog menu kosong)")
+            print("=" * 72)
+            return arr
+
+        print("Proses Shell Sort:")
+        self.rezky_shell_sort_menu_termurah(arr, n, ascending=ascending, tampilkan_langkah=True)
+
+        print("-" * 72)
+        print(f"{'No':<4} | {'Kode':<6} | {'Nama Menu':<26} | {'Kategori':<10} | {'Harga':>10} | {'Stok':>7}")
+        print("-" * 72)
+        i = 0
+        while i < n:
+            m = arr[i]
+            print(
+                f"{i + 1:<4} | {m.kode:<6} | {m.nama:<26} | {m.kategori:<10} | "
+                f"{nadhif_format_rupiah(m.harga):>10} | {m.stok:>7}"
+            )
+            i = i + 1
+        print("=" * 72)
+        return arr
+
+    def rezky_urutkan_omzet(self, riwayat_dll, descending=True, tampilkan_langkah=True):
+        """Mengembalikan array struk terurut dari Omzet Terbesar (Shell Sort)."""
+        arr, n = self.rezky_salin_struk_ke_array(riwayat_dll)
+        if n > 0:
+            self.rezky_shell_sort_omzet_terbesar(
+                arr, n, descending=descending, tampilkan_langkah=tampilkan_langkah
+            )
+        return arr, n
+
+    def rezky_tutup_kasir(self, riwayat_dll, katalog, antrean_dapur, nama_file="laporan_warkop_walikota.txt"):
+        """Menjalankan TUTUP KASIR: urutkan omzet terbesar (Shell Sort) & simpan ke file TXT."""
+        print("\n" + "=" * 72)
+        print("PROSES TUTUP KASIR — REKAP OMZET & SIMPAN LAPORAN (REZKY)")
+        print("=" * 72)
+
+        if not antrean_dapur.rezky_is_empty():
+            print(f"[PERINGATAN] Masih ada {antrean_dapur.count} pesanan belum selesai di antrean dapur.")
+            konfirm = input("Tetap lanjutkan TUTUP KASIR? (y/n): ").strip().lower()
+            if konfirm != "y":
+                print("[INFO] TUTUP KASIR dibatalkan.")
+                return False
+
+        print("Mengurutkan transaksi berdasarkan Omzet Terbesar (Shell Sort):")
+        arr_struk, jumlah_struk = self.rezky_urutkan_omzet(
+            riwayat_dll, descending=True, tampilkan_langkah=True
+        )
+
+        daftar_rekap = self.rezky_agregasi_omzet_per_menu(arr_struk, jumlah_struk)
+        self.rezky_shell_sort_rekap_menu(daftar_rekap, len(daftar_rekap), descending=True)
+
+        arr_menu, jumlah_menu = self.rezky_salin_menu_ke_array(katalog)
+        self.rezky_shell_sort_menu_termurah(arr_menu, jumlah_menu, ascending=True, tampilkan_langkah=False)
+
+        total_omzet = 0
+        total_porsi_terjual = 0
+        i = 0
+        while i < jumlah_struk:
+            total_omzet = total_omzet + arr_struk[i].pesanan.total_harga
+            total_porsi_terjual = total_porsi_terjual + arr_struk[i].pesanan.total_porsi
+            i = i + 1
+
+        total_aset_sisa = katalog.nadhif_total_aset(tampilkan_detail=False)
+
+        baris = []
+        baris.append("=" * 72)
+        baris.append("LAPORAN PENJUALAN TUTUP KASIR — WARKOP WALIKOTA")
+        baris.append("Kelompok 6 : Nadhif (Modul 1 & 3A) | Rezky (Modul 2, 3B & 4)")
+        baris.append("Metode Urut: Shell Sort Manual (Omzet Terbesar & Harga Termurah)")
+        baris.append("=" * 72)
+        baris.append(f"Total Transaksi Lunas     : {jumlah_struk} struk")
+        baris.append(f"Total Porsi Terjual       : {total_porsi_terjual} porsi")
+        baris.append(f"Total Omzet Harian        : {nadhif_format_rupiah(total_omzet)}")
+        baris.append(f"Total Nilai Aset Stok Sisa: {nadhif_format_rupiah(total_aset_sisa)}")
+        baris.append("")
+
+        baris.append("1. DAFTAR TRANSAKSI LUNAS (URUT OMZET TERBESAR - SHELL SORT)")
+        baris.append("-" * 72)
+        if jumlah_struk == 0:
+            baris.append("  (Belum ada transaksi lunas pada shift ini)")
+        else:
+            i = 0
+            while i < jumlah_struk:
+                p = arr_struk[i].pesanan
+                baris.append(
+                    f"  {i + 1}. Struk #{p.nomor_struk} | {p.nama_pelanggan} | "
+                    f"{p.total_porsi} porsi | Omzet: {nadhif_format_rupiah(p.total_harga)} | "
+                    f"Jalur: {p.keterangan_antrean} | Status: {p.status_dapur}"
+                )
+                item = p.items_head
+                while item is not None:
+                    baris.append(
+                        f"       - {item.nama_menu} x{item.jumlah} "
+                        f"({nadhif_format_rupiah(item.subtotal)})"
+                    )
+                    item = item.next
+                i = i + 1
+
+        baris.append("")
+        baris.append("2. REKAP OMZET PER MENU (URUT OMZET TERBESAR - SHELL SORT)")
+        baris.append("-" * 72)
+        if len(daftar_rekap) == 0:
+            baris.append("  (Belum ada penjualan menu)")
+        else:
+            baris.append(f"{'No':<4} | {'Kode':<6} | {'Nama Menu':<26} | {'Terjual':>7} | {'Omzet':>14}")
+            baris.append("-" * 72)
+            i = 0
+            while i < len(daftar_rekap):
+                r = daftar_rekap[i]
+                baris.append(
+                    f"{i + 1:<4} | {r.kode:<6} | {r.nama:<26} | {r.qty_terjual:>7} | "
+                    f"{nadhif_format_rupiah(r.omzet):>14}"
+                )
+                i = i + 1
+
+        baris.append("")
+        baris.append("3. SISA KATALOG MENU (URUT HARGA TERMURAH - SHELL SORT)")
+        baris.append("-" * 72)
+        if jumlah_menu == 0:
+            baris.append("  (Katalog menu kosong)")
+        else:
+            baris.append(f"{'Kode':<6} | {'Nama Menu':<26} | {'Kategori':<10} | {'Harga':>10} | {'Sisa Stok':>9}")
+            baris.append("-" * 72)
+            i = 0
+            while i < jumlah_menu:
+                m = arr_menu[i]
+                baris.append(
+                    f"{m.kode:<6} | {m.nama:<26} | {m.kategori:<10} | "
+                    f"{nadhif_format_rupiah(m.harga):>10} | {m.stok:>9}"
+                )
+                i = i + 1
+
+        baris.append("=" * 72)
+        isi_laporan = "\n".join(baris) + "\n"
+
+        print("\n" + isi_laporan)
+
+        file_laporan = open(nama_file, "w", encoding="utf-8")
+        try:
+            file_laporan.write(isi_laporan)
+        finally:
+            file_laporan.close()
+
+        print(f"[OK] Laporan berhasil disimpan ke file: {nama_file}")
+        return True
+
