@@ -1139,7 +1139,7 @@ class RezkyAnalitikLaporan:
                 j = i
                 while j >= gap:
                     if descending:
-                        perlu_geser = arr[j - gap].pesanan.total_harga < temp.pesanan.total_harga
+                        perlu_geser = arr[j - gap].pesanan.total_harga > temp.pesanan.total_harga
                     else:
                         perlu_geser = arr[j - gap].pesanan.total_harga > temp.pesanan.total_harga
                     if not perlu_geser:
