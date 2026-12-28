@@ -1369,3 +1369,260 @@ class RezkyAnalitikLaporan:
         print(f"[OK] Laporan berhasil disimpan ke file: {nama_file}")
         return True
 
+
+# ==============================================================================
+# FUNGSI ALUR CLI FRONT-OFFICE — ANGGOTA 1: NADHIF
+# ==============================================================================
+
+def nadhif_tampilkan_menu_utama(batas_deque_depan):
+    """Menampilkan daftar menu CLI utama yang dikelompokkan per modul & anggota."""
+    print("\n" + "=" * 66)
+    print("   WARKOP WALIKOTA — SISTEM KASIR & ANTREAN DAPUR (CLI)")
+    print("   Kelompok 6 : Nadhif (Modul 1 & 3A) | Rezky (Modul 2, 3B & 4)")
+    print("=" * 66)
+    print(" [MODUL 1 — NADHIF: Katalog Menu (Singly Linked List)]")
+    print("   1. Tampilkan Katalog Menu (urutan Linked List)")
+    print("   2. Tambah Menu Baru")
+    print("   3. Cari Menu berdasarkan Kode")
+    print("   4. Hitung Total Nilai Aset Stok (total_aset)")
+    print("   5. Restock Stok / Ubah Harga Menu")
+    print("   6. Filter Kategori, Cek Stok Menipis & Statistik Katalog")
+    print(" [MODUL 3A — NADHIF: Input Pesanan & Undo (Stack)]")
+    print("   7. Tambah Item ke Pesanan Aktif (Push Stack & Kurangi Stok)")
+    print("   8. Lihat Pesanan Aktif & Item Teratas (Stack / Peek Top)")
+    print("   9. Undo Item Terakhir (Pop Stack & Kembalikan Stok)")
+    print("  10. Batalkan Seluruh Pesanan Aktif (Kembalikan Semua Stok)")
+    print("  11. Checkout & Bayar (Kirim ke Deque Dapur + Simpan Struk DLL)")
+    print(" [MODUL 2 — REZKY: Antrean Dapur (Deque Manual)]")
+    print(f"  12. Tampilkan Antrean Dapur (Deque <= {batas_deque_depan} item Depan)")
+    print("  13. Lihat Pesanan Terdepan (Peek Deque)")
+    print("  14. Proses & Sajikan Pesanan Terdepan (Dequeue)")
+    print(" [MODUL 3B — REZKY: Riwayat Struk (Doubly Linked List)]")
+    print("  15. Navigasi Riwayat Struk Lunas (Maju / Mundur)")
+    print(" [MODUL 4 — REZKY: Sorting & Laporan (Shell Sort)]")
+    print("  16. Urutkan Menu — Harga Termurah (Shell Sort)")
+    print("  17. TUTUP KASIR (Rekap Omzet Terbesar & Simpan TXT)")
+    print("   0. Keluar Program")
+    print("=" * 66)
+
+
+def nadhif_kelola_update_katalog(katalog_nadhif):
+    """Sub-menu pembaruan data node katalog: restock stok atau ubah harga."""
+    while True:
+        print("\n--- UPDATE KATALOG MENU (MODUL 1 - NADHIF) ---")
+        print("1. Restock Stok Menu")
+        print("2. Ubah Harga Satuan Menu")
+        print("0. Kembali ke Menu Utama")
+        aksi = input("Pilih aksi (0-2): ").strip()
+
+        if aksi == "1":
+            katalog_nadhif.nadhif_tampilkan_katalog()
+            kode = nadhif_baca_integer("Kode menu yang di-restock : ", minimal=1)
+            tambahan = nadhif_baca_integer("Jumlah tambahan porsi     : ", minimal=1)
+            katalog_nadhif.nadhif_restock_menu(kode, tambahan)
+        elif aksi == "2":
+            katalog_nadhif.nadhif_tampilkan_katalog()
+            kode = nadhif_baca_integer("Kode menu yang diubah harga: ", minimal=1)
+            harga_baru = nadhif_baca_integer("Harga satuan baru (Rp)     : ", minimal=1)
+            katalog_nadhif.nadhif_ubah_harga_menu(kode, harga_baru)
+        elif aksi == "0":
+            break
+        else:
+            print("[PERINGATAN] Pilihan tidak valid, masukkan 0 sampai 2.")
+
+
+def nadhif_kelola_laporan_katalog(katalog_nadhif):
+    """Sub-menu analisis katalog: filter kategori, cek stok menipis & statistik."""
+    while True:
+        print("\n--- ANALISIS KATALOG MENU (MODUL 1 - NADHIF) ---")
+        print("1. Filter Menu per Kategori (Minuman / Makanan)")
+        print("2. Cek Peringatan Stok Menipis (<= batas porsi)")
+        print("3. Tampilkan Statistik Katalog Lengkap")
+        print("0. Kembali ke Menu Utama")
+        aksi = input("Pilih aksi (0-3): ").strip()
+
+        if aksi == "1":
+            kategori = nadhif_pilih_kategori()
+            katalog_nadhif.nadhif_filter_kategori(kategori)
+        elif aksi == "2":
+            batas = nadhif_baca_integer("Batas stok menipis (default 5): ", minimal=0)
+            katalog_nadhif.nadhif_cek_stok_menipis(batas)
+        elif aksi == "3":
+            katalog_nadhif.nadhif_statistik_katalog()
+        elif aksi == "0":
+            break
+        else:
+            print("[PERINGATAN] Pilihan tidak valid, masukkan 0 sampai 3.")
+
+
+def nadhif_proses_checkout(stack_undo_nadhif, antrean_rezky, riwayat_rezky, nomor_struk):
+    """Memproses checkout pesanan dari Stack Nadhif ke Deque & DLL milik Rezky."""
+    if stack_undo_nadhif.nadhif_is_empty():
+        print("[INFO] Pesanan aktif masih kosong. Silakan tambahkan item di menu 7.")
+        return nomor_struk
+
+    stack_undo_nadhif.nadhif_tampilkan_keranjang()
+    stack_undo_nadhif.nadhif_ringkasan_checkout(antrean_rezky.batas_deque_depan)
+
+    nama_pelanggan = nadhif_baca_teks_wajib("Nama Pelanggan: ")
+    total_porsi = stack_undo_nadhif.nadhif_hitung_total_porsi()
+    total_harga = stack_undo_nadhif.nadhif_hitung_total_harga()
+
+    print(f"Total yang harus dibayar: {nadhif_format_rupiah(total_harga)}")
+    uang_bayar = nadhif_baca_integer("Masukkan uang pembayaran (Rp): ", minimal=total_harga)
+    kembalian = uang_bayar - total_harga
+
+    items_head = stack_undo_nadhif.nadhif_ekspor_dan_kosongkan()
+    pesanan = RezkyPesanan(
+        nomor_struk,
+        nama_pelanggan,
+        items_head,
+        total_porsi,
+        total_harga,
+    )
+    antrean_rezky.rezky_enqueue(pesanan)
+    riwayat_rezky.rezky_tambah_struk(pesanan, uang_bayar, kembalian)
+    print(
+        f"[OK] Transaksi Struk #{nomor_struk} lunas! "
+        f"Kembalian: {nadhif_format_rupiah(kembalian)} | "
+        f"Masuk antrean dapur: {pesanan.keterangan_antrean}."
+    )
+    riwayat_rezky.rezky_tampilkan_struk_aktif()
+    return nomor_struk + 1
+
+
+# ==============================================================================
+# INTEGRASI CLI UTAMA — KELOMPOK 6 (NADHIF & REZKY)
+# ==============================================================================
+
+def main():
+    # Inisialisasi seluruh ADT Kelompok 6
+    katalog_nadhif = NadhifMenuLinkedList()
+    katalog_nadhif.nadhif_inisialisasi_menu_awal()
+
+    stack_undo_nadhif = NadhifUndoStack()
+    antrean_rezky = RezkyAntreanDapur()
+    riwayat_rezky = RezkyRiwayatStrukDLL()
+    laporan_rezky = RezkyAnalitikLaporan()
+
+    nomor_struk = 1001
+
+    while True:
+        nadhif_tampilkan_menu_utama(antrean_rezky.batas_deque_depan)
+        pilihan = input("Pilih menu (0-17): ").strip()
+
+        if pilihan == "1":
+            katalog_nadhif.nadhif_tampilkan_katalog()
+
+        elif pilihan == "2":
+            kode = nadhif_baca_integer("Kode Menu baru (angka) : ", minimal=1)
+            if katalog_nadhif.nadhif_cari_menu(kode) is not None:
+                print(f"[GAGAL] Kode menu {kode} sudah ada di katalog.")
+                continue
+            nama = nadhif_baca_teks_wajib("Nama Menu              : ")
+            kategori = nadhif_pilih_kategori()
+            harga = nadhif_baca_integer("Harga Satuan (Rp)      : ", minimal=1)
+            stok = nadhif_baca_integer("Stok Awal (porsi)      : ", minimal=0)
+            katalog_nadhif.nadhif_tambah_menu(kode, nama, kategori, harga, stok)
+
+        elif pilihan == "3":
+            kode = nadhif_baca_integer("Masukkan kode menu yang dicari: ", minimal=1)
+            hasil = katalog_nadhif.nadhif_cari_menu(kode)
+            if hasil is None:
+                print(f"[INFO] Menu dengan kode {kode} tidak ditemukan.")
+            else:
+                next_info = f"Node({hasil.next.kode})" if hasil.next is not None else "None"
+                print(
+                    f"[DITEMUKAN] [{hasil.kode}] {hasil.nama} | {hasil.kategori} | "
+                    f"{nadhif_format_rupiah(hasil.harga)} | Stok: {hasil.stok} | next -> {next_info}"
+                )
+
+        elif pilihan == "4":
+            katalog_nadhif.nadhif_total_aset(tampilkan_detail=True)
+
+        elif pilihan == "5":
+            nadhif_kelola_update_katalog(katalog_nadhif)
+
+        elif pilihan == "6":
+            nadhif_kelola_laporan_katalog(katalog_nadhif)
+
+        elif pilihan == "7":
+            katalog_nadhif.nadhif_tampilkan_katalog()
+            kode = nadhif_baca_integer("Masukkan kode menu yang dipesan: ", minimal=1)
+            jumlah = nadhif_baca_integer("Jumlah porsi                   : ", minimal=1)
+            berhasil, pesan = stack_undo_nadhif.nadhif_push_item(katalog_nadhif, kode, jumlah)
+            print(("[OK] " if berhasil else "[!] ") + pesan)
+
+        elif pilihan == "8":
+            stack_undo_nadhif.nadhif_tampilkan_keranjang()
+            stack_undo_nadhif.nadhif_tampilkan_top()
+
+        elif pilihan == "9":
+            item_batal = stack_undo_nadhif.nadhif_pop_undo(katalog_nadhif)
+            if item_batal is not None:
+                print(
+                    f"[OK] Undo berhasil: {item_batal.nama_menu} x{item_batal.jumlah} "
+                    f"dibatalkan & stok dikembalikan."
+                )
+
+        elif pilihan == "10":
+            if stack_undo_nadhif.nadhif_is_empty():
+                print("[INFO] Pesanan aktif masih kosong, tidak ada yang dibatalkan.")
+            else:
+                jumlah_batal = stack_undo_nadhif.nadhif_batalkan_semua(katalog_nadhif)
+                print(f"[OK] Pesanan dibatalkan ({jumlah_batal} baris item dikembalikan ke stok).")
+
+        elif pilihan == "11":
+            nomor_struk = nadhif_proses_checkout(
+                stack_undo_nadhif,
+                antrean_rezky,
+                riwayat_rezky,
+                nomor_struk,
+            )
+
+        elif pilihan == "12":
+            antrean_rezky.rezky_tampilkan_antrean()
+
+        elif pilihan == "13":
+            antrean_rezky.rezky_peek()
+
+        elif pilihan == "14":
+            pesanan_selesai = antrean_rezky.rezky_dequeue()
+            if pesanan_selesai is not None:
+                print(
+                    f"[OK] Pesanan Struk #{pesanan_selesai.nomor_struk} "
+                    f"({pesanan_selesai.nama_pelanggan}) telah selesai disajikan!"
+                )
+
+        elif pilihan == "15":
+            riwayat_rezky.rezky_navigasi_riwayat()
+
+        elif pilihan == "16":
+            laporan_rezky.rezky_urutkan_menu(katalog_nadhif, ascending=True)
+
+        elif pilihan == "17":
+            berhasil = laporan_rezky.rezky_tutup_kasir(
+                riwayat_rezky,
+                katalog_nadhif,
+                antrean_rezky,
+                "laporan_warkop_walikota.txt",
+            )
+            if berhasil:
+                keluar = input("Keluar dari program sekarang? (y/n): ").strip().lower()
+                if keluar == "y":
+                    print("Terima kasih! Program Kasir Warkop Walikota selesai.")
+                    break
+
+        elif pilihan == "0":
+            if not stack_undo_nadhif.nadhif_is_empty():
+                jumlah_batal = stack_undo_nadhif.nadhif_batalkan_semua(katalog_nadhif)
+                print(f"[INFO] Pesanan aktif belum checkout dibatalkan ({jumlah_batal} baris item dikembalikan ke stok).")
+            print("Terima kasih! Program Kasir Warkop Walikota selesai.")
+            break
+
+        else:
+            print("[PERINGATAN] Pilihan tidak tersedia, masukkan angka 0 sampai 17.")
+
+
+if __name__ == "__main__":
+    main()
