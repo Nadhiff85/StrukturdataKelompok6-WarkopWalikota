@@ -435,3 +435,204 @@ class NadhifMenuLinkedList:
         print(f"Total Nilai Aset Stok     : {nadhif_format_rupiah(total_aset)}")
         print("=" * 72)
 
+
+class NadhifUndoNode:
+    """Node Stack manual untuk menyimpan satu baris item pesanan yang diinput."""
+
+    def __init__(self, kode_menu, nama_menu, kategori, harga_satuan, jumlah):
+        self.kode_menu = kode_menu
+        self.nama_menu = nama_menu
+        self.kategori = kategori
+        self.harga_satuan = harga_satuan
+        self.jumlah = jumlah
+        self.subtotal = harga_satuan * jumlah
+        self.next = None
+
+
+class NadhifUndoStack:
+    """Stack manual (LIFO) berbasis Linked List menggunakan pointer top (Nadhif)."""
+
+    def __init__(self):
+        self.top = None
+        self.size = 0
+
+    def nadhif_is_empty(self):
+        """Memeriksa apakah stack pesanan aktif kosong."""
+        return self.top is None
+
+    def nadhif_push_item(self, katalog, kode_menu, jumlah):
+        """
+        Memvalidasi stok, mengurangi stok di katalog secara real-time,
+        lalu mendorong item ke puncak Stack (push).
+        """
+        menu = katalog.nadhif_kurangi_stok(kode_menu, jumlah)
+        if menu is None:
+            return False, "Item gagal ditambahkan ke pesanan."
+
+        node_baru = NadhifUndoNode(
+            menu.kode, menu.nama, menu.kategori, menu.harga, jumlah
+        )
+        node_lama = self.top
+        node_baru.next = node_lama
+        self.top = node_baru
+        self.size = self.size + 1
+
+        label_lama = f"Node({node_lama.kode_menu})" if node_lama is not None else "None"
+        print(
+            f"[POINTER STACK] Push Node({menu.kode}: {menu.nama} x{jumlah}) | "
+            f"node_baru.next -> {label_lama} | top -> Node({menu.kode})"
+        )
+        return True, (
+            f"Berhasil tambah: {menu.nama} x{jumlah} "
+            f"({nadhif_format_rupiah(node_baru.subtotal)})."
+        )
+
+    def nadhif_pop_undo(self, katalog):
+        """
+        Mengambil dan menghapus item paling atas (top) untuk fitur Undo
+        serta mengembalikan stoknya ke katalog menu.
+        """
+        if self.nadhif_is_empty():
+            print("[INFO] Stack pesanan kosong, tidak ada item yang bisa di-Undo.")
+            return None
+
+        node_keluar = self.top
+        self.top = self.top.next
+        node_keluar.next = None
+        self.size = self.size - 1
+
+        label_baru = f"Node({self.top.kode_menu})" if self.top is not None else "None"
+        print(
+            f"[POINTER STACK] Pop Node({node_keluar.kode_menu}: {node_keluar.nama_menu} "
+            f"x{node_keluar.jumlah}) | top bergeser ke {label_baru}"
+        )
+        katalog.nadhif_kembalikan_stok(node_keluar.kode_menu, node_keluar.jumlah)
+        return node_keluar
+
+    def nadhif_peek(self):
+        """Melihat item paling atas tanpa menghapusnya."""
+        return self.top
+
+    def nadhif_hitung_total_porsi(self):
+        """Menghitung total seluruh porsi item di dalam Stack."""
+        total_porsi = 0
+        curr = self.top
+        while curr is not None:
+            total_porsi = total_porsi + curr.jumlah
+            curr = curr.next
+        return total_porsi
+
+    def nadhif_hitung_total_harga(self):
+        """Menghitung total harga seluruh item di dalam Stack."""
+        total = 0
+        curr = self.top
+        while curr is not None:
+            total = total + curr.subtotal
+            curr = curr.next
+        return total
+
+    def nadhif_tampilkan_keranjang(self):
+        """Menampilkan isi pesanan aktif dari puncak Stack (top) ke bawah."""
+        print("\n" + "=" * 68)
+        print("PESANAN AKTIF / KERANJANG (STACK LIFO - NADHIF)")
+        print("=" * 68)
+
+        if self.nadhif_is_empty():
+            print("  (Belum ada item pada pesanan aktif)")
+            print("=" * 68)
+            return
+
+        curr = self.top
+        posisi = 1
+        rantai = "top"
+        while curr is not None:
+            penanda = " <-- TOP (terakhir diinput)" if posisi == 1 else ""
+            print(
+                f"  {posisi}. [{curr.kode_menu}] {curr.nama_menu} ({curr.kategori}) "
+                f"x{curr.jumlah} = {nadhif_format_rupiah(curr.subtotal)}{penanda}"
+            )
+            rantai = rantai + f" -> [{curr.kode_menu} x{curr.jumlah}]"
+            curr = curr.next
+            posisi = posisi + 1
+
+        rantai = rantai + " -> None"
+        total_porsi = self.nadhif_hitung_total_porsi()
+        total_harga = nadhif_format_rupiah(self.nadhif_hitung_total_harga())
+        print("-" * 68)
+        print(f"Total Porsi : {total_porsi} porsi | Total Tagihan: {total_harga}")
+        print(f"Pointer     : {rantai}")
+        print("=" * 68)
+
+    def nadhif_ekspor_dan_kosongkan(self):
+        """
+        Mengonversi isi Stack menjadi Singly Linked List RezkyItemNode
+        dalam urutan input asli, lalu mengosongkan Stack.
+        """
+        head_item = None
+        while self.top is not None:
+            node_stack = self.top
+            self.top = self.top.next
+            node_stack.next = None
+            item_baru = RezkyItemNode(
+                node_stack.kode_menu,
+                node_stack.nama_menu,
+                node_stack.kategori,
+                node_stack.harga_satuan,
+                node_stack.jumlah,
+            )
+            item_baru.next = head_item
+            head_item = item_baru
+        self.size = 0
+        print("[POINTER STACK] Seluruh item diekspor ke pesanan & Stack dikosongkan (top -> None)")
+        return head_item
+
+    def nadhif_batalkan_semua(self, katalog):
+        """Membatalkan seluruh item dalam Stack dan mengembalikan semua stok."""
+        jumlah_batal = 0
+        while not self.nadhif_is_empty():
+            self.nadhif_pop_undo(katalog)
+            jumlah_batal = jumlah_batal + 1
+        return jumlah_batal
+
+    def nadhif_hitung_jumlah_baris(self):
+        """Menghitung jumlah baris node di dalam Stack melalui traversal top -> next."""
+        jumlah = 0
+        curr = self.top
+        while curr is not None:
+            jumlah = jumlah + 1
+            curr = curr.next
+        return jumlah
+
+    def nadhif_tampilkan_top(self):
+        """Menampilkan detail item paling atas (top) yang akan dibatalkan saat Undo."""
+        print("\n--- ITEM TERATAS STACK (PEEK TOP - NADHIF) ---")
+        if self.nadhif_is_empty():
+            print("  (Stack kosong — top = None)")
+            return None
+
+        t = self.top
+        label_next = f"Node({t.next.kode_menu})" if t.next is not None else "None"
+        print(f"  Menu      : [{t.kode_menu}] {t.nama_menu} ({t.kategori})")
+        print(f"  Jumlah    : {t.jumlah} porsi x {nadhif_format_rupiah(t.harga_satuan)}")
+        print(f"  Subtotal  : {nadhif_format_rupiah(t.subtotal)}")
+        print(f"  Pointer   : top -> [{t.kode_menu}] -> {label_next}")
+        print("  Info      : Item inilah yang akan di-Pop jika memilih Undo.")
+        return t
+
+    def nadhif_ringkasan_checkout(self, batas_deque_depan=2):
+        """Menampilkan ringkasan pra-checkout termasuk estimasi jalur Deque dapur."""
+        jumlah_baris = self.nadhif_hitung_jumlah_baris()
+        total_porsi = self.nadhif_hitung_total_porsi()
+        total_harga = self.nadhif_hitung_total_harga()
+        if total_porsi <= batas_deque_depan:
+            estimasi_jalur = f"DEQUE DEPAN (<= {batas_deque_depan} item)"
+        else:
+            estimasi_jalur = f"DEQUE BELAKANG (> {batas_deque_depan} item)"
+
+        print("\n--- RINGKASAN PRA-CHECKOUT (STACK -> DEQUE) ---")
+        print(f"  Jumlah Baris Item  : {jumlah_baris} baris (size={self.size})")
+        print(f"  Total Porsi        : {total_porsi} porsi")
+        print(f"  Estimasi Antrean   : {estimasi_jalur}")
+        print(f"  Total Tagihan      : {nadhif_format_rupiah(total_harga)}")
+        print("-" * 47)
+
