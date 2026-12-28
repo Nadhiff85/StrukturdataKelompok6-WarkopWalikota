@@ -856,3 +856,181 @@ class RezkyAntreanDapur:
         print(f"Pointer Deque : {rantai}")
         print("=" * 72)
 
+
+class RezkyStrukNode:
+    """Node untuk Doubly Linked List Riwayat Struk Lunas (pointer prev & next)."""
+
+    def __init__(self, pesanan, uang_bayar, kembalian):
+        self.pesanan = pesanan
+        self.uang_bayar = uang_bayar
+        self.kembalian = kembalian
+        self.prev = None
+        self.next = None
+
+
+class RezkyRiwayatStrukDLL:
+    """Doubly Linked List untuk menyimpan & menavigasi riwayat struk lunas (Rezky)."""
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.current = None
+        self.count = 0
+
+    def rezky_is_empty(self):
+        """Memeriksa apakah riwayat struk masih kosong."""
+        return self.head is None
+
+    def rezky_tambah_struk(self, pesanan, uang_bayar, kembalian):
+        """Menyisipkan struk baru di akhir Doubly Linked List (mengatur prev & next)."""
+        node_baru = RezkyStrukNode(pesanan, uang_bayar, kembalian)
+        if self.head is None:
+            self.head = node_baru
+            self.tail = node_baru
+            print(
+                f"[POINTER DLL] Struk pertama: head & tail -> #{pesanan.nomor_struk} "
+                f"(prev=None, next=None)"
+            )
+        else:
+            tail_lama = self.tail
+            tail_lama.next = node_baru
+            node_baru.prev = tail_lama
+            self.tail = node_baru
+            print(
+                f"[POINTER DLL] #{tail_lama.pesanan.nomor_struk}.next -> #{pesanan.nomor_struk} | "
+                f"#{pesanan.nomor_struk}.prev -> #{tail_lama.pesanan.nomor_struk} | "
+                f"tail -> #{pesanan.nomor_struk}"
+            )
+
+        self.current = node_baru
+        self.count = self.count + 1
+        return node_baru
+
+    def rezky_maju(self):
+        """Menggeser pointer current maju (current = current.next)."""
+        if self.current is None:
+            return False, "Belum ada struk tersimpan."
+        if self.current.next is None:
+            return False, "Sudah berada di struk paling akhir (next == None)."
+        self.current = self.current.next
+        print(f"[POINTER DLL] Geser maju -> current = #{self.current.pesanan.nomor_struk}")
+        return True, f"Berhasil pindah ke struk #{self.current.pesanan.nomor_struk}."
+
+    def rezky_mundur(self):
+        """Menggeser pointer current mundur (current = current.prev)."""
+        if self.current is None:
+            return False, "Belum ada struk tersimpan."
+        if self.current.prev is None:
+            return False, "Sudah berada di struk paling awal (prev == None)."
+        self.current = self.current.prev
+        print(f"[POINTER DLL] Geser mundur -> current = #{self.current.pesanan.nomor_struk}")
+        return True, f"Berhasil pindah ke struk #{self.current.pesanan.nomor_struk}."
+
+    def rezky_ke_awal(self):
+        """Memindahkan pointer current ke head (struk pertama)."""
+        if self.head is None:
+            return False
+        self.current = self.head
+        print(f"[POINTER DLL] Lompat ke head -> current = #{self.current.pesanan.nomor_struk}")
+        return True
+
+    def rezky_ke_akhir(self):
+        """Memindahkan pointer current ke tail (struk terakhir)."""
+        if self.tail is None:
+            return False
+        self.current = self.tail
+        print(f"[POINTER DLL] Lompat ke tail -> current = #{self.current.pesanan.nomor_struk}")
+        return True
+
+    def rezky_tampilkan_struk_aktif(self):
+        """Menampilkan detail 1 node struk aktif beserta tautan prev dan next."""
+        if self.current is None:
+            print("\n[INFO] Belum ada riwayat struk lunas.")
+            return
+
+        node = self.current
+        p = node.pesanan
+        posisi_ke = 1
+        cek = self.head
+        while cek is not None and cek != node:
+            posisi_ke = posisi_ke + 1
+            cek = cek.next
+
+        prev_label = f"#{node.prev.pesanan.nomor_struk}" if node.prev is not None else "None"
+        next_label = f"#{node.next.pesanan.nomor_struk}" if node.next is not None else "None"
+
+        print("\n" + "-" * 62)
+        print(f"STRUK LUNAS WARKOP WALIKOTA ({posisi_ke} dari {self.count})")
+        print(f"No. Struk   : #{p.nomor_struk}")
+        print(f"Pelanggan   : {p.nama_pelanggan}")
+        print(f"Jalur Dapur : {p.keterangan_antrean}")
+        print(f"Status      : {p.status_dapur}")
+        print(f"Pointer DLL : prev <- {prev_label} | [#{p.nomor_struk}] | {next_label} -> next")
+        print("-" * 62)
+        item = p.items_head
+        while item is not None:
+            print(
+                f"  - [{item.kode_menu}] {item.nama_menu:<24} x{item.jumlah:<2} = "
+                f"{nadhif_format_rupiah(item.subtotal):>12}"
+            )
+            item = item.next
+        print("-" * 62)
+        print(f"Total Porsi : {p.total_porsi} porsi | Total Harga: {nadhif_format_rupiah(p.total_harga)}")
+        print(f"Uang Bayar  : {nadhif_format_rupiah(node.uang_bayar)} | Kembalian: {nadhif_format_rupiah(node.kembalian)}")
+        print("-" * 62)
+
+    def rezky_tampilkan_ringkasan(self):
+        """Menampilkan seluruh daftar ringkas struk dari head ke tail."""
+        print("\n--- DAFTAR RINGKAS RIWAYAT STRUK (HEAD -> TAIL) ---")
+        if self.head is None:
+            print("  (Belum ada struk tersimpan)")
+            return
+        curr = self.head
+        nomor = 1
+        while curr is not None:
+            p = curr.pesanan
+            penanda = " <-- AKTIF" if curr == self.current else ""
+            print(
+                f"  {nomor}. Struk #{p.nomor_struk} | {p.nama_pelanggan} | "
+                f"{p.total_porsi} porsi | {nadhif_format_rupiah(p.total_harga)} | "
+                f"{p.status_dapur}{penanda}"
+            )
+            curr = curr.next
+            nomor = nomor + 1
+
+    def rezky_navigasi_riwayat(self):
+        """Navigasi interaktif maju (next) dan mundur (prev) pada Doubly Linked List."""
+        if self.head is None:
+            print("\n[INFO] Belum ada riwayat struk lunas.")
+            return
+
+        if self.current is None:
+            self.current = self.tail
+
+        while True:
+            self.rezky_tampilkan_struk_aktif()
+            print(
+                "Navigasi DLL: [P] Mundur (prev) | [N] Maju (next) | "
+                "[H] Pertama | [T] Terakhir | [R] Ringkasan | [K] Kembali"
+            )
+            pilih = input("Pilih navigasi: ").strip().lower()
+
+            if pilih == "p":
+                ok, msg = self.rezky_mundur()
+                if not ok:
+                    print(f"[INFO] {msg}")
+            elif pilih == "n":
+                ok, msg = self.rezky_maju()
+                if not ok:
+                    print(f"[INFO] {msg}")
+            elif pilih == "h":
+                self.rezky_ke_awal()
+            elif pilih == "t":
+                self.rezky_ke_akhir()
+            elif pilih == "r":
+                self.rezky_tampilkan_ringkasan()
+            elif pilih == "k":
+                break
+            else:
+                print("[PERINGATAN] Pilihan navigasi tidak valid.")
+
